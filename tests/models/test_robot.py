@@ -35,6 +35,29 @@ def test_create_with_empty_instructions_gives_no_commands():
     assert robot.instructions == []
 
 
+def test_next_command_gives_each_command_in_order_then_none():
+    robot = Robot.create(RobotSpec(x=1, y=1, orientation="E", instructions="LRF"))
+
+    commands = [robot.next_command() for _ in range(4)]
+
+    assert [type(command) for command in commands[:3]] == [Left, Right, Forward]
+    assert commands[3] is None
+
+
+def test_next_command_for_robot_with_no_instructions_is_none():
+    robot = Robot.create(RobotSpec(x=1, y=1, orientation="E", instructions=""))
+
+    assert robot.next_command() is None
+
+
+def test_lost_robot_has_no_next_command_even_with_instructions_left():
+    robot = Robot.create(RobotSpec(x=1, y=1, orientation="E", instructions="FF"))
+    robot.next_command()
+    robot.lost = True
+
+    assert robot.next_command() is None
+
+
 def test_result_for_reports_robots_position_and_orientation():
     robot = Robot(position=Position(2, 1), orientation=Orientation.W, instructions=[])
 

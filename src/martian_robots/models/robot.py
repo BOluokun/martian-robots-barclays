@@ -26,6 +26,18 @@ class Robot:
         self.orientation = orientation
         self.instructions = instructions
         self.lost = False
+        self._next_instruction_index = 0
+
+    def next_command(self) -> Command | None:
+        """Return the next command to run and move past it, or None if there is nothing left.
+
+        A lost robot has nothing left to run, even if it had instructions remaining.
+        """
+        if self.lost or self._next_instruction_index >= len(self.instructions):
+            return None
+        command = self.instructions[self._next_instruction_index]
+        self._next_instruction_index += 1
+        return command
 
     @staticmethod
     def create(spec: RobotSpec) -> "Robot":

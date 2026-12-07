@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from martian_robots.models import Planet, Position, Robot, RobotResult
+from martian_robots.models import MoveOutcome, Planet, Position, Robot, RobotResult
 from martian_robots.parser import ParsedInput
 
 
@@ -26,6 +26,31 @@ class MartianRobots:
         max_x, max_y = self._parsed_input.top_right
         self.planet = Planet(top_right=Position(max_x, max_y))
         self.robots = [Robot.create(spec) for spec in self._parsed_input.robots]
+
+    def try_next_instruction(self, robot: Robot) -> MoveOutcome | None:
+        """Run the robot's next command, if the planet allows it.
+
+        The command proposes a new position and orientation; the planet decides
+        the outcome, which is applied to the robot and returned. Returns None if
+        the robot has no instructions left (or is already lost).
+        """
+        if self.planet is None:
+            raise RuntimeError("call setup() before running instructions")
+
+        command = robot.next_command()
+        if command is None:
+            return None
+
+        proposed_position, proposed_orientation = command.execute(robot.position, robot.orientation)
+        outcome = self.planet.resolve_move(robot.position, proposed_position)
+
+        if outcome is MoveOutcome.ALLOWED:
+            robot.position = proposed_position
+            robot.orientation = proposed_orientation
+        elif outcome is MoveOutcome.LOST:
+            robot.lost = True
+        # IGNORED: the robot stays where it is, facing the same way.
+        return outcome
 
     def run(self) -> MartianRobotsOutput:
         """Set up the planet and robots, then report where each robot ended up."""
