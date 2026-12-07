@@ -4,7 +4,7 @@ from martian_robots.models.command import Command, Forward, Left, Right
 from martian_robots.models.orientation import Orientation
 from martian_robots.models.planet import Planet
 from martian_robots.models.position import Position
-from martian_robots.models.robot import Robot
+from martian_robots.models.robot import Robot, RobotResult
 
 __all__ = [
     "Command",
@@ -15,4 +15,5 @@ __all__ = [
     "Position",
     "Right",
     "Robot",
+    "RobotResult",
 ]

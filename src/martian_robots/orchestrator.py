@@ -2,18 +2,8 @@
 
 from dataclasses import dataclass
 
-from martian_robots.models import Planet, Position, Robot
+from martian_robots.models import Planet, Position, Robot, RobotResult
 from martian_robots.parser import ParsedInput
-
-
-@dataclass(frozen=True)
-class RobotResult:
-    """Where a robot finished, and whether it fell off the grid."""
-
-    x: int
-    y: int
-    orientation: str
-    lost: bool
 
 
 @dataclass
@@ -38,10 +28,8 @@ class MartianRobots:
         self.robots = [Robot.create(spec) for spec in self._parsed_input.robots]
 
     def run(self) -> MartianRobotsOutput:
-        # Placeholder until Planet, Robot and the commands exist: robots don't
-        # move yet, so each one is reported at its starting position.
-        results = [
-            RobotResult(x=spec.x, y=spec.y, orientation=spec.orientation, lost=False)
-            for spec in self._parsed_input.robots
-        ]
-        return MartianRobotsOutput(robots=results)
+        """Set up the planet and robots, then report where each robot ended up."""
+        self.setup()
+        # Robots don't carry out their commands yet, so each one is still at its
+        # starting position.
+        return MartianRobotsOutput(robots=[Robot.result_for(robot) for robot in self.robots])

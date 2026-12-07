@@ -1,5 +1,5 @@
 from martian_robots.formatter import format_result
-from martian_robots.orchestrator import RobotResult
+from martian_robots.models import RobotResult
 
 
 def test_robot_on_the_grid_is_shown_as_position_and_orientation():

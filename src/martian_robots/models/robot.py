@@ -1,7 +1,19 @@
+from dataclasses import dataclass
+
 from martian_robots.models.command import Command
 from martian_robots.models.orientation import Orientation
 from martian_robots.models.position import Position
 from martian_robots.parser import RobotSpec
+
+
+@dataclass(frozen=True)
+class RobotResult:
+    """Where a robot finished, and whether it fell off the grid."""
+
+    x: int
+    y: int
+    orientation: str
+    lost: bool
 
 
 class Robot:
@@ -22,4 +34,14 @@ class Robot:
             position=Position(spec.x, spec.y),
             orientation=Orientation(spec.orientation),
             instructions=[Command.command_for(letter) for letter in spec.instructions],
+        )
+
+    @staticmethod
+    def result_for(robot: "Robot") -> RobotResult:
+        """Report where the robot is now, which way it faces, and whether it is lost."""
+        return RobotResult(
+            x=robot.position.x,
+            y=robot.position.y,
+            orientation=robot.orientation.value,
+            lost=robot.lost,
         )

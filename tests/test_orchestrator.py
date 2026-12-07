@@ -1,5 +1,5 @@
-from martian_robots.models import Orientation, Position
-from martian_robots.orchestrator import MartianRobots, MartianRobotsOutput, RobotResult
+from martian_robots.models import Orientation, Position, RobotResult
+from martian_robots.orchestrator import MartianRobots, MartianRobotsOutput
 from martian_robots.parser import ParsedInput, RobotSpec
 
 

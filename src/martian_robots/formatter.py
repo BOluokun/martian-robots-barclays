@@ -1,6 +1,6 @@
 """Turns robot results into the output lines the brief asks for, e.g. "3 3 N LOST"."""
 
-from martian_robots.orchestrator import RobotResult
+from martian_robots.models import RobotResult
 
 LOST_MARKER = "LOST"
 
