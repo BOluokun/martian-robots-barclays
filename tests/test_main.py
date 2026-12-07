@@ -6,6 +6,19 @@ import pytest
 
 from martian_robots.__main__ import main
 
+# Robots with empty instruction lines stay where they start, so these tests
+# check input handling and output format without depending on movement.
+STATIONARY_INPUT = """\
+5 3
+1 1 E
+
+3 2 N
+
+"""
+
+STATIONARY_OUTPUT = ["1 1 E", "3 2 N"]
+
+# The example from the brief.
 SAMPLE_INPUT = """\
 5 3
 1 1 E
@@ -16,12 +29,7 @@ FRRFLLFFRRFLL
 LLFFFLFLFL
 """
 
-SAMPLE_OUTPUT = [
-    "Creating planet with top right corner 5,3 and bottom left corner 0,0",
-    "Creating robot with starting position 1,1 and orientation E and instructions RFRFRFRF",
-    "Creating robot with starting position 3,2 and orientation N and instructions FRRFLLFFRRFLL",
-    "Creating robot with starting position 0,3 and orientation W and instructions LLFFFLFLFL",
-]
+SAMPLE_OUTPUT = ["1 1 E", "3 3 N LOST", "2 3 S"]
 
 
 @pytest.fixture
@@ -35,41 +43,60 @@ def stdin(monkeypatch):
 
 
 def test_reads_stdin_by_default(stdin, capsys):
-    stdin(SAMPLE_INPUT)
+    stdin(STATIONARY_INPUT)
 
     exit_code = main([])
 
     assert exit_code == 0
-    assert capsys.readouterr().out.splitlines() == SAMPLE_OUTPUT
+    assert capsys.readouterr().out.splitlines() == STATIONARY_OUTPUT
 
 
 def test_reads_file_given_with_f_flag_instead_of_stdin(stdin, tmp_path, capsys):
     input_file = tmp_path / "input.txt"
-    input_file.write_text(SAMPLE_INPUT)
+    input_file.write_text(STATIONARY_INPUT)
     stdin("9 9\n")  # Must be ignored when -f is given.
 
     exit_code = main(["-f", str(input_file)])
 
     assert exit_code == 0
-    assert capsys.readouterr().out.splitlines() == SAMPLE_OUTPUT
+    assert capsys.readouterr().out.splitlines() == STATIONARY_OUTPUT
 
 
 def test_ignores_byte_order_mark_on_stdin(stdin, capsys):
     # Windows PowerShell adds a BOM when piping text into a program.
-    stdin("﻿" + SAMPLE_INPUT)
+    stdin("\ufeff" + STATIONARY_INPUT)
 
     exit_code = main([])
 
     assert exit_code == 0
-    assert capsys.readouterr().out.splitlines() == SAMPLE_OUTPUT
+    assert capsys.readouterr().out.splitlines() == STATIONARY_OUTPUT
 
 
 def test_ignores_byte_order_mark_in_file(tmp_path, capsys):
     # Notepad and PowerShell's Out-File can save UTF-8 with a BOM.
     input_file = tmp_path / "input.txt"
-    input_file.write_text(SAMPLE_INPUT, encoding="utf-8-sig")
+    input_file.write_text(STATIONARY_INPUT, encoding="utf-8-sig")
 
     exit_code = main(["-f", str(input_file)])
+
+    assert exit_code == 0
+    assert capsys.readouterr().out.splitlines() == STATIONARY_OUTPUT
+
+
+def test_input_with_no_robots_prints_nothing(stdin, capsys):
+    stdin("5 3\n")
+
+    exit_code = main([])
+
+    assert exit_code == 0
+    assert capsys.readouterr().out == ""
+
+
+@pytest.mark.xfail(strict=True, reason="robots don't move until Planet, Robot and commands exist")
+def test_sample_from_the_brief_gives_expected_output(stdin, capsys):
+    stdin(SAMPLE_INPUT)
+
+    exit_code = main([])
 
     assert exit_code == 0
     assert capsys.readouterr().out.splitlines() == SAMPLE_OUTPUT
@@ -101,11 +128,11 @@ def test_missing_input_file_reports_error_without_traceback(tmp_path, capsys):
 def test_runs_as_python_module():
     result = subprocess.run(
         [sys.executable, "-m", "martian_robots"],
-        input=SAMPLE_INPUT,
+        input=STATIONARY_INPUT,
         capture_output=True,
         text=True,
         check=False,
     )
 
     assert result.returncode == 0
-    assert result.stdout.splitlines() == SAMPLE_OUTPUT
+    assert result.stdout.splitlines() == STATIONARY_OUTPUT

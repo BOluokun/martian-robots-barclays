@@ -1,17 +1,19 @@
 """Command-line entry point: `python -m martian_robots` or `martian-robots`.
 
-Reads the input from stdin, or from a file given with -f, and reports what
-would be created from it.
+Reads the input from stdin, or from a file given with -f, runs every robot,
+and prints each robot's final position, one line per robot.
 """
 
 import argparse
 import sys
 
-from martian_robots.parser import ParsedInput, ParseError, Parser
+from martian_robots.formatter import format_result
+from martian_robots.orchestrator import MartianRobots
+from martian_robots.parser import ParseError, Parser
 
 EXIT_OK = 0
 EXIT_ERROR = 1
-BYTE_ORDER_MARK = "﻿"
+BYTE_ORDER_MARK = "\ufeff"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -30,7 +32,9 @@ def main(argv: list[str] | None = None) -> int:
         _report_error(str(error))
         return EXIT_ERROR
 
-    _print_creation_steps(parsed)
+    output = MartianRobots(parsed).run()
+    for result in output.robots:
+        print(format_result(result))
     return EXIT_OK
 
 
@@ -56,20 +60,6 @@ def _read_input(path: str | None) -> str:
             text = input_file.read()
     # Windows tools (PowerShell pipes, Notepad) often prefix text with a byte-order mark.
     return text.removeprefix(BYTE_ORDER_MARK)
-
-
-def _print_creation_steps(parsed: ParsedInput) -> None:
-    max_x, max_y = parsed.top_right
-    print(
-        f"Creating planet with top right corner {max_x},{max_y} "
-        "and bottom left corner 0,0"
-    )
-    for robot in parsed.robots:
-        print(
-            f"Creating robot with starting position {robot.x},{robot.y} "
-            f"and orientation {robot.orientation} "
-            f"and instructions {robot.instructions}"
-        )
 
 
 def _report_error(message: str) -> None:
