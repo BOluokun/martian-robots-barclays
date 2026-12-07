@@ -4,7 +4,7 @@ from martian_robots.models.command import Command
 from martian_robots.models.errors import InvalidSetupError
 from martian_robots.models.orientation import Orientation
 from martian_robots.models.position import Position
-from martian_robots.parser import RobotSpec
+from martian_robots.parsed_input import RobotSpec
 
 MAX_INSTRUCTIONS = 99  # The brief says instruction strings are less than 100 characters.
 

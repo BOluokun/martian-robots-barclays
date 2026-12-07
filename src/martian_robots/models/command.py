@@ -26,6 +26,11 @@ class Command(ABC):
             raise ValueError(f"unknown command {letter!r}") from None
         return command_class()
 
+    @staticmethod
+    def letters() -> tuple[str, ...]:
+        """Every instruction letter that has a command, e.g. ("L", "R", "F")."""
+        return tuple(_COMMANDS_BY_LETTER)
+
 
 class Left(Command):
     """Turn 90 degrees left, staying on the same grid point."""

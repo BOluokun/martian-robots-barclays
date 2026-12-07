@@ -10,8 +10,7 @@ from martian_robots.models import (
     Robot,
     RobotResult,
 )
-from martian_robots.parser import RobotSpec
-from martian_robots.parser import ParsedInput
+from martian_robots.parsed_input import ParsedInput, RobotSpec
 
 
 @dataclass

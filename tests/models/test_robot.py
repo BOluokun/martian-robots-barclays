@@ -10,7 +10,7 @@ from martian_robots.models import (
     Robot,
     RobotResult,
 )
-from martian_robots.parser import RobotSpec
+from martian_robots.parsed_input import RobotSpec
 
 
 def test_new_robot_is_not_lost():

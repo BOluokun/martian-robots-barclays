@@ -1,6 +1,7 @@
 import pytest
 
-from martian_robots.parser import ParseError, ParsedInput, Parser, RobotSpec
+from martian_robots.parsed_input import ParsedInput, RobotSpec
+from martian_robots.parser import ParseError, Parser
 
 SAMPLE_INPUT = """\
 5 3

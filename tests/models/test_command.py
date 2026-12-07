@@ -65,6 +65,10 @@ def test_command_for_gives_the_command_for_its_letter(letter, command_class):
     assert type(Command.command_for(letter)) is command_class
 
 
+def test_letters_lists_every_known_command_letter():
+    assert Command.letters() == ("L", "R", "F")
+
+
 def test_command_for_unknown_letter_is_rejected_naming_it():
     with pytest.raises(ValueError, match=r"'X'"):
         Command.command_for("X")

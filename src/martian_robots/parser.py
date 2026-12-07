@@ -12,35 +12,20 @@ grid, number of instructions) are checked by the Planet and Robot.
 """
 
 import re
-from dataclasses import dataclass
 
-# Placeholders until the Orientation enum and the command lookup table exist.
-VALID_ORIENTATIONS = ("N", "E", "S", "W")
-VALID_COMMANDS = ("L", "R", "F")
+from martian_robots.models.command import Command
+from martian_robots.models.orientation import Orientation
+from martian_robots.parsed_input import ParsedInput, RobotSpec
+
+# Taken from the models, so a new orientation or command needs no parser change.
+VALID_ORIENTATIONS = tuple(orientation.value for orientation in Orientation)
+VALID_COMMANDS = Command.letters()
 
 _INTEGER = re.compile(r"-?[0-9]+")
 
 
 class ParseError(ValueError):
     """The input text does not follow the expected format."""
-
-
-@dataclass(frozen=True)
-class RobotSpec:
-    """A robot's starting state and instructions, as read from the input."""
-
-    x: int
-    y: int
-    orientation: str
-    instructions: str
-
-
-@dataclass
-class ParsedInput:
-    """Everything read from the input: the grid size and the robots in order."""
-
-    top_right: tuple[int, int]
-    robots: list[RobotSpec]
 
 
 class Parser:

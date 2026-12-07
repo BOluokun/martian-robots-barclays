@@ -8,7 +8,7 @@ from martian_robots.models import (
     RobotResult,
 )
 from martian_robots.orchestrator import MartianRobots, MartianRobotsOutput
-from martian_robots.parser import ParsedInput, RobotSpec
+from martian_robots.parsed_input import ParsedInput, RobotSpec
 
 
 def run(parsed_input: ParsedInput) -> MartianRobotsOutput:
