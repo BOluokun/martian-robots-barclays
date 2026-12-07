@@ -1,6 +1,12 @@
 import pytest
 
-from martian_robots.models import MoveOutcome, Orientation, Position, RobotResult
+from martian_robots.models import (
+    InvalidSetupError,
+    MoveOutcome,
+    Orientation,
+    Position,
+    RobotResult,
+)
 from martian_robots.orchestrator import MartianRobots, MartianRobotsOutput
 from martian_robots.parser import ParsedInput, RobotSpec
 
@@ -46,6 +52,20 @@ def test_setup_creates_one_robot_per_input_robot_in_order():
         (Position(3, 2), Orientation.N),
         (Position(0, 3), Orientation.W),
     ]
+
+
+@pytest.mark.parametrize("x, y", [(6, 1), (1, 4), (-1, 0), (0, -1)])
+def test_setup_rejects_robot_starting_off_the_grid_naming_which_robot(x, y):
+    with pytest.raises(InvalidSetupError, match=r"robot 2"):
+        set_up_on_5_by_3_grid(
+            RobotSpec(x=1, y=1, orientation="E", instructions=""),
+            RobotSpec(x=x, y=y, orientation="N", instructions=""),
+        )
+
+
+def test_setup_rejects_robot_with_too_many_instructions_naming_which_robot():
+    with pytest.raises(InvalidSetupError, match=r"robot 1"):
+        set_up_on_5_by_3_grid(RobotSpec(x=1, y=1, orientation="E", instructions="F" * 100))
 
 
 # --- try_next_instruction ---------------------------------------------------
@@ -105,6 +125,34 @@ def test_try_next_instruction_before_setup_is_rejected():
 
 
 # --- run --------------------------------------------------------------------
+
+
+def test_run_carries_out_every_instruction_of_every_robot_in_turn():
+    # The example from the brief: the second robot is lost and leaves a scent
+    # at (3, 3) that stops the third robot falling off there.
+    parsed_input = ParsedInput(
+        top_right=(5, 3),
+        robots=[
+            RobotSpec(x=1, y=1, orientation="E", instructions="RFRFRFRF"),
+            RobotSpec(x=3, y=2, orientation="N", instructions="FRRFLLFFRRFLL"),
+            RobotSpec(x=0, y=3, orientation="W", instructions="LLFFFLFLFL"),
+        ],
+    )
+
+    assert run(parsed_input).robots == [
+        RobotResult(x=1, y=1, orientation="E", lost=False),
+        RobotResult(x=3, y=3, orientation="N", lost=True),
+        RobotResult(x=2, y=3, orientation="S", lost=False),
+    ]
+
+
+def test_lost_robot_stops_at_its_last_position_and_ignores_remaining_instructions():
+    parsed_input = ParsedInput(
+        top_right=(5, 3),
+        robots=[RobotSpec(x=0, y=0, orientation="S", instructions="FLFFF")],
+    )
+
+    assert run(parsed_input).robots == [RobotResult(x=0, y=0, orientation="S", lost=True)]
 
 
 def test_no_robots_gives_no_results():

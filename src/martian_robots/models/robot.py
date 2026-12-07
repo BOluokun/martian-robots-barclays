@@ -1,9 +1,12 @@
 from dataclasses import dataclass
 
 from martian_robots.models.command import Command
+from martian_robots.models.errors import InvalidSetupError
 from martian_robots.models.orientation import Orientation
 from martian_robots.models.position import Position
 from martian_robots.parser import RobotSpec
+
+MAX_INSTRUCTIONS = 99  # The brief says instruction strings are less than 100 characters.
 
 
 @dataclass(frozen=True)
@@ -22,6 +25,10 @@ class Robot:
     def __init__(
         self, position: Position, orientation: Orientation, instructions: list[Command]
     ) -> None:
+        if len(instructions) > MAX_INSTRUCTIONS:
+            raise InvalidSetupError(
+                f"has {len(instructions)} instructions, the maximum is {MAX_INSTRUCTIONS}"
+            )
         self.position = position
         self.orientation = orientation
         self.instructions = instructions

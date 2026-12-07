@@ -6,16 +6,13 @@ Input format:
                    x y orientation    (e.g. "1 1 E")
                    instructions       (e.g. "RFRFRFRF", may be empty)
 
-Format errors (bad numbers, unknown orientations or commands, missing lines) are
-caught here, before any robot moves. Whether a robot starts on the grid is the
-Planet's decision, not the parser's.
+Only format errors (bad numbers, unknown orientations or commands, missing lines)
+are caught here. Limits on the world itself (grid size, a robot starting on the
+grid, number of instructions) are checked by the Planet and Robot.
 """
 
 import re
 from dataclasses import dataclass
-
-MAX_COORDINATE = 50
-MAX_INSTRUCTION_LENGTH = 99  # The brief says "less than 100 characters".
 
 # Placeholders until the Orientation enum and the command lookup table exist.
 VALID_ORIENTATIONS = ("N", "E", "S", "W")
@@ -85,12 +82,6 @@ class Parser:
                 f"expected the grid size as two integers 'max_x max_y', got {line!r}",
             )
         max_x, max_y = (_parse_int(token, line_number) for token in tokens)
-        for value in (max_x, max_y):
-            if not 0 <= value <= MAX_COORDINATE:
-                raise _error(
-                    line_number,
-                    f"grid coordinate {value} must be between 0 and {MAX_COORDINATE}",
-                )
         return max_x, max_y
 
     def _parse_position(self, line: str, line_number: int) -> tuple[int, int, str]:
@@ -113,12 +104,6 @@ class Parser:
         return x, y, orientation
 
     def _parse_instructions(self, line: str, line_number: int) -> str:
-        if len(line) > MAX_INSTRUCTION_LENGTH:
-            raise _error(
-                line_number,
-                f"instructions are {len(line)} characters long, "
-                f"the maximum is {MAX_INSTRUCTION_LENGTH}",
-            )
         instructions = line.upper()
         for column, command in enumerate(instructions, start=1):
             if command not in VALID_COMMANDS:

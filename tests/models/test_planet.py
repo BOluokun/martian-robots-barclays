@@ -1,6 +1,6 @@
 import pytest
 
-from martian_robots.models import MoveOutcome, Planet, Position
+from martian_robots.models import InvalidSetupError, MoveOutcome, Planet, Position
 
 
 @pytest.fixture
@@ -19,6 +19,25 @@ def test_planets_do_not_share_scents():
     first.scents.add(Position(5, 3))
 
     assert second.scents == set()
+
+
+# --- size limits ------------------------------------------------------------
+
+
+def test_largest_allowed_planet_is_valid():
+    assert Planet(top_right=Position(50, 50)).top_right == Position(50, 50)
+
+
+@pytest.mark.parametrize("top_right", [Position(51, 3), Position(5, 51)])
+def test_top_right_coordinate_above_50_is_rejected(top_right):
+    with pytest.raises(InvalidSetupError, match=r"51"):
+        Planet(top_right=top_right)
+
+
+@pytest.mark.parametrize("top_right", [Position(-1, 3), Position(5, -1)])
+def test_negative_top_right_coordinate_is_rejected(top_right):
+    with pytest.raises(InvalidSetupError, match=r"-1"):
+        Planet(top_right=top_right)
 
 
 # --- is_on_grid -------------------------------------------------------------

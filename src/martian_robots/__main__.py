@@ -8,6 +8,7 @@ import argparse
 import sys
 
 from martian_robots.formatter import format_result
+from martian_robots.models import InvalidSetupError
 from martian_robots.orchestrator import MartianRobots
 from martian_robots.parser import ParseError, Parser
 
@@ -28,11 +29,11 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         parsed = Parser().parse(text)
-    except ParseError as error:
+        output = MartianRobots(parsed).run()
+    except (ParseError, InvalidSetupError) as error:
         _report_error(str(error))
         return EXIT_ERROR
 
-    output = MartianRobots(parsed).run()
     for result in output.robots:
         print(format_result(result))
     return EXIT_OK

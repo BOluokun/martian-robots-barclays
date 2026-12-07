@@ -1,5 +1,8 @@
+import pytest
+
 from martian_robots.models import (
     Forward,
+    InvalidSetupError,
     Left,
     Orientation,
     Position,
@@ -14,6 +17,18 @@ def test_new_robot_is_not_lost():
     robot = Robot(position=Position(1, 1), orientation=Orientation.E, instructions=[])
 
     assert robot.lost is False
+
+
+def test_robot_with_99_instructions_is_valid():
+    robot = Robot(position=Position(1, 1), orientation=Orientation.E, instructions=[Forward()] * 99)
+
+    assert len(robot.instructions) == 99
+
+
+def test_robot_with_100_instructions_is_rejected():
+    # The brief says instruction strings are less than 100 characters.
+    with pytest.raises(InvalidSetupError, match=r"100"):
+        Robot(position=Position(1, 1), orientation=Orientation.E, instructions=[Forward()] * 100)
 
 
 def test_create_uses_position_and_orientation_from_spec():

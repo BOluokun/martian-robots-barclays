@@ -50,10 +50,6 @@ def test_single_cell_grid_is_valid():
     )
 
 
-def test_largest_allowed_grid_is_valid():
-    assert parse("50 50\n50 50 S\nF\n").top_right == (50, 50)
-
-
 def test_lowercase_orientation_and_instructions_are_normalised_to_uppercase():
     assert parse("5 3\n1 1 e\nrflf\n").robots == [
         RobotSpec(x=1, y=1, orientation="E", instructions="RFLF"),
@@ -65,11 +61,6 @@ def test_empty_instruction_line_means_no_instructions():
     assert parse("5 3\n1 1 E\n\n").robots == [
         RobotSpec(x=1, y=1, orientation="E", instructions=""),
     ]
-
-
-def test_longest_allowed_instruction_string_is_valid():
-    instructions = "F" * 99
-    assert parse(f"5 3\n1 1 E\n{instructions}\n").robots[0].instructions == instructions
 
 
 # --- Grid line errors -------------------------------------------------------
@@ -84,18 +75,6 @@ def test_malformed_grid_line_is_rejected(grid_line):
 def test_empty_input_is_rejected():
     with pytest.raises(ParseError):
         parse("")
-
-
-@pytest.mark.parametrize("grid_line", ["51 3", "5 51"])
-def test_grid_coordinate_above_50_is_rejected(grid_line):
-    with pytest.raises(ParseError, match=r"line 1"):
-        parse(f"{grid_line}\n")
-
-
-@pytest.mark.parametrize("grid_line", ["-1 3", "5 -1"])
-def test_negative_grid_coordinate_is_rejected(grid_line):
-    with pytest.raises(ParseError, match=r"line 1"):
-        parse(f"{grid_line}\n")
 
 
 # --- Robot position line errors ---------------------------------------------
@@ -123,11 +102,6 @@ def test_position_line_without_instruction_line_is_rejected():
 def test_unknown_command_is_rejected_naming_it():
     with pytest.raises(ParseError, match=r"line 3.*'X'|'X'.*line 3"):
         parse("5 3\n1 1 E\nFFX\n")
-
-
-def test_instruction_string_of_100_characters_is_rejected():
-    with pytest.raises(ParseError, match=r"line 3"):
-        parse(f"5 3\n1 1 E\n{'F' * 100}\n")
 
 
 def test_error_in_a_later_robot_reports_that_robots_line():

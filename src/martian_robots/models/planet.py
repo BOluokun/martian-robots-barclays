@@ -1,6 +1,9 @@
 from enum import Enum
 
+from martian_robots.models.errors import InvalidSetupError
 from martian_robots.models.position import Position
+
+MAX_COORDINATE = 50
 
 
 class MoveOutcome(Enum):
@@ -15,6 +18,12 @@ class Planet:
     """The rectangular grid from (0, 0) to top_right, and where robots have been lost."""
 
     def __init__(self, top_right: Position) -> None:
+        for coordinate in (top_right.x, top_right.y):
+            if not 0 <= coordinate <= MAX_COORDINATE:
+                raise InvalidSetupError(
+                    f"grid top-right corner ({top_right.x}, {top_right.y}) is invalid: "
+                    f"coordinates must be between 0 and {MAX_COORDINATE}"
+                )
         self.top_right = top_right
         self.scents: set[Position] = set()
 

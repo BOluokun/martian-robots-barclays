@@ -92,7 +92,6 @@ def test_input_with_no_robots_prints_nothing(stdin, capsys):
     assert capsys.readouterr().out == ""
 
 
-@pytest.mark.xfail(strict=True, reason="robots don't move until Planet, Robot and commands exist")
 def test_sample_from_the_brief_gives_expected_output(stdin, capsys):
     stdin(SAMPLE_INPUT)
 
@@ -111,6 +110,32 @@ def test_invalid_input_reports_error_on_stderr_and_prints_nothing(stdin, capsys)
     assert exit_code != 0
     assert captured.out == ""
     assert "line 3" in captured.err
+
+
+def test_planet_too_large_reports_error_on_stderr_and_prints_nothing(stdin, capsys):
+    stdin("51 3\n1 1 E\nF\n")
+
+    exit_code = main([])
+
+    captured = capsys.readouterr()
+    assert exit_code != 0
+    assert captured.out == ""
+    assert "51" in captured.err
+    assert "Traceback" not in captured.err
+
+
+def test_robot_starting_off_the_grid_reports_error_and_prints_nothing(stdin, capsys):
+    # The first robot is valid, but nothing is printed because the input is rejected
+    # before any robot runs.
+    stdin("5 3\n1 1 E\nF\n6 1 N\nF\n")
+
+    exit_code = main([])
+
+    captured = capsys.readouterr()
+    assert exit_code != 0
+    assert captured.out == ""
+    assert "robot 2" in captured.err
+    assert "Traceback" not in captured.err
 
 
 def test_missing_input_file_reports_error_without_traceback(tmp_path, capsys):
