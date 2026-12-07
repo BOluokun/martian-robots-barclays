@@ -1,9 +1,48 @@
+from martian_robots.models import Orientation, Position
 from martian_robots.orchestrator import MartianRobots, MartianRobotsOutput, RobotResult
 from martian_robots.parser import ParsedInput, RobotSpec
 
 
 def run(parsed_input: ParsedInput) -> MartianRobotsOutput:
     return MartianRobots(parsed_input).run()
+
+
+def set_up(parsed_input: ParsedInput) -> MartianRobots:
+    martian_robots = MartianRobots(parsed_input)
+    martian_robots.setup()
+    return martian_robots
+
+
+# --- setup ------------------------------------------------------------------
+
+
+def test_setup_creates_planet_with_top_right_from_input_and_no_scents():
+    martian_robots = set_up(ParsedInput(top_right=(5, 3), robots=[]))
+
+    assert martian_robots.planet.top_right == Position(5, 3)
+    assert martian_robots.planet.scents == set()
+
+
+def test_setup_creates_one_robot_per_input_robot_in_order():
+    martian_robots = set_up(
+        ParsedInput(
+            top_right=(5, 3),
+            robots=[
+                RobotSpec(x=1, y=1, orientation="E", instructions=""),
+                RobotSpec(x=3, y=2, orientation="N", instructions=""),
+                RobotSpec(x=0, y=3, orientation="W", instructions=""),
+            ],
+        )
+    )
+
+    assert [(robot.position, robot.orientation) for robot in martian_robots.robots] == [
+        (Position(1, 1), Orientation.E),
+        (Position(3, 2), Orientation.N),
+        (Position(0, 3), Orientation.W),
+    ]
+
+
+# --- run --------------------------------------------------------------------
 
 
 def test_no_robots_gives_no_results():

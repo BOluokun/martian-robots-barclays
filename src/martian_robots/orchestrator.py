@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from martian_robots.models import Planet, Position, Robot
 from martian_robots.parser import ParsedInput
 
 
@@ -27,6 +28,14 @@ class MartianRobots:
 
     def __init__(self, parsed_input: ParsedInput) -> None:
         self._parsed_input = parsed_input
+        self.planet: Planet | None = None
+        self.robots: list[Robot] = []
+
+    def setup(self) -> None:
+        """Create the planet and every robot, with its commands, from the parsed input."""
+        max_x, max_y = self._parsed_input.top_right
+        self.planet = Planet(top_right=Position(max_x, max_y))
+        self.robots = [Robot.create(spec) for spec in self._parsed_input.robots]
 
     def run(self) -> MartianRobotsOutput:
         # Placeholder until Planet, Robot and the commands exist: robots don't

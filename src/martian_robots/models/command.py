@@ -17,6 +17,15 @@ class Command(ABC):
     ) -> tuple[Position, Orientation]:
         """Return the position and orientation the robot would have after this command."""
 
+    @staticmethod
+    def command_for(letter: str) -> "Command":
+        """Return the command for an instruction letter, e.g. "F" gives Forward."""
+        try:
+            command_class = _COMMANDS_BY_LETTER[letter]
+        except KeyError:
+            raise ValueError(f"unknown command {letter!r}") from None
+        return command_class()
+
 
 # Placeholders: each command leaves the robot where it is until movement is implemented.
 
@@ -46,3 +55,12 @@ class Forward(Command):
         self, position: Position, orientation: Orientation
     ) -> tuple[Position, Orientation]:
         return position, orientation
+
+
+# The instruction letter for each command, looked up through Command.command_for.
+# A new command type needs a class above and one entry here.
+_COMMANDS_BY_LETTER: dict[str, type[Command]] = {
+    "L": Left,
+    "R": Right,
+    "F": Forward,
+}

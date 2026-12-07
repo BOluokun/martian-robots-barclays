@@ -1,6 +1,7 @@
 from martian_robots.models.command import Command
 from martian_robots.models.orientation import Orientation
 from martian_robots.models.position import Position
+from martian_robots.parser import RobotSpec
 
 
 class Robot:
@@ -13,3 +14,12 @@ class Robot:
         self.orientation = orientation
         self.instructions = instructions
         self.lost = False
+
+    @staticmethod
+    def create(spec: RobotSpec) -> "Robot":
+        """Build a robot from its parsed input, turning each instruction letter into a command."""
+        return Robot(
+            position=Position(spec.x, spec.y),
+            orientation=Orientation(spec.orientation),
+            instructions=[Command.command_for(letter) for letter in spec.instructions],
+        )
