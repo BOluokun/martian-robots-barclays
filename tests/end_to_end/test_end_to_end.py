@@ -3,7 +3,7 @@
 Examples live in examples/ as <name>.in plus either:
     <name>.out  the exact expected output, or
     <name>.err  text the error message must contain (the run must fail and print nothing).
-Every expected output was worked out by hand from the rules in the brief.
+Every expected output was worked out by (Claude's) hand from the rules in the brief.
 
 The stress tests generate large inputs and check properties that must hold whatever
 the robots do, so their expectations don't depend on the code under test.
