@@ -27,16 +27,13 @@ class Command(ABC):
         return command_class()
 
 
-# Placeholders: each command leaves the robot where it is until movement is implemented.
-
-
 class Left(Command):
     """Turn 90 degrees left, staying on the same grid point."""
 
     def execute(
         self, position: Position, orientation: Orientation
     ) -> tuple[Position, Orientation]:
-        return position, orientation
+        return position, orientation.left()
 
 
 class Right(Command):
@@ -45,16 +42,20 @@ class Right(Command):
     def execute(
         self, position: Position, orientation: Orientation
     ) -> tuple[Position, Orientation]:
-        return position, orientation
+        return position, orientation.right()
 
 
 class Forward(Command):
-    """Move one grid point in the direction the robot is facing."""
+    """Move one grid point in the direction the robot is facing.
+
+    The new position may be off the grid; the Planet decides what happens then.
+    """
 
     def execute(
         self, position: Position, orientation: Orientation
     ) -> tuple[Position, Orientation]:
-        return position, orientation
+        dx, dy = orientation.step
+        return Position(position.x + dx, position.y + dy), orientation
 
 
 # The instruction letter for each command, looked up through Command.command_for.
